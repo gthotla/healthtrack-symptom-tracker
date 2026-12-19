@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { RefreshCw, Search } from "lucide-react";
 
 import { validatePatientId } from "../utils/validation";
@@ -18,6 +18,11 @@ export function PatientSelector({
 }: PatientSelectorProps) {
   const [draft, setDraft] = useState(activePatientId);
   const [error, setError] = useState<string | undefined>();
+
+  useEffect(() => {
+    setDraft(activePatientId);
+    setError(undefined);
+  }, [activePatientId]);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

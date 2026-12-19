@@ -1,8 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { PlusCircle } from "lucide-react";
 
 import type { SymptomCreateDTO } from "../types/symptom";
-import { getSeverityBadgeClass, getSeverityLabel, toLocalDateTimeInput } from "../utils/format";
+import { getSeverityLabel, getSeverityTextClass, toLocalDateTimeInput } from "../utils/format";
 import {
   hasErrors,
   validateSymptomForm,
@@ -14,6 +13,8 @@ interface SymptomFormProps {
   submitting: boolean;
   onSubmit: (payload: SymptomCreateDTO) => Promise<boolean>;
 }
+
+const SEVERITY_LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
 
 export function SymptomForm({ activePatientId, submitting, onSubmit }: SymptomFormProps) {
   const [patientId, setPatientId] = useState(activePatientId);
@@ -27,7 +28,7 @@ export function SymptomForm({ activePatientId, submitting, onSubmit }: SymptomFo
   }, [activePatientId]);
 
   const numericSeverity = Number(severity);
-  const showBadge =
+  const isValidSeverity =
     severity.trim() !== "" &&
     Number.isInteger(numericSeverity) &&
     numericSeverity >= 1 &&
@@ -64,20 +65,24 @@ export function SymptomForm({ activePatientId, submitting, onSubmit }: SymptomFo
   return (
     <section
       aria-labelledby="log-symptom-heading"
-      className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+      className="glass-panel rounded-2xl p-5 sm:p-6"
     >
-      <div className="mb-4">
-        <h2 id="log-symptom-heading" className="text-base font-semibold text-slate-900">
-          Log New Symptom
-        </h2>
-        <p className="mt-0.5 text-sm text-slate-500">
-          Record a symptom entry with severity from 1 (mild) to 10 (severe).
-        </p>
-      </div>
+      <h2
+        id="log-symptom-heading"
+        className="text-sm font-semibold tracking-tight text-slate-900"
+      >
+        Log a symptom
+      </h2>
+      <p className="mt-0.5 text-xs text-slate-500">
+        Added immediately to the patient’s timeline.
+      </p>
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-4">
+      <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
         <div>
-          <label htmlFor="form-patient-id" className="mb-1.5 block text-sm font-medium text-slate-700">
+          <label
+            htmlFor="form-patient-id"
+            className="mb-1.5 block text-xs font-medium text-slate-600"
+          >
             Patient ID
           </label>
           <input
@@ -90,7 +95,7 @@ export function SymptomForm({ activePatientId, submitting, onSubmit }: SymptomFo
             }}
             placeholder="PAT-001"
             aria-invalid={Boolean(errors.patientId)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+            className="glass-input w-full rounded-xl px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400"
           />
           {errors.patientId && (
             <p className="mt-1 text-xs font-medium text-rose-600">{errors.patientId}</p>
@@ -98,8 +103,11 @@ export function SymptomForm({ activePatientId, submitting, onSubmit }: SymptomFo
         </div>
 
         <div>
-          <label htmlFor="form-description" className="mb-1.5 block text-sm font-medium text-slate-700">
-            Symptom Description
+          <label
+            htmlFor="form-description"
+            className="mb-1.5 block text-xs font-medium text-slate-600"
+          >
+            Description
           </label>
           <textarea
             id="form-description"
@@ -109,9 +117,9 @@ export function SymptomForm({ activePatientId, submitting, onSubmit }: SymptomFo
               setDescription(e.target.value);
               if (errors.description) setErrors((prev) => ({ ...prev, description: undefined }));
             }}
-            placeholder="Describe the symptom, location, or triggers..."
+            placeholder="Mild headache after lunch, resolved with water..."
             aria-invalid={Boolean(errors.description)}
-            className="w-full resize-none rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+            className="glass-input w-full resize-none rounded-xl px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400"
           />
           {errors.description && (
             <p className="mt-1 text-xs font-medium text-rose-600">{errors.description}</p>
@@ -119,57 +127,77 @@ export function SymptomForm({ activePatientId, submitting, onSubmit }: SymptomFo
         </div>
 
         <div>
-          <div className="mb-1.5 flex items-center justify-between">
-            <label htmlFor="form-severity" className="text-sm font-medium text-slate-700">
-              Severity (1–10)
+          <div className="mb-2 flex items-center justify-between">
+            <label htmlFor="form-severity" className="text-xs font-medium text-slate-600">
+              Severity
             </label>
-            {showBadge && (
+            {isValidSeverity && (
               <span
-                className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${getSeverityBadgeClass(
-                  numericSeverity,
-                )}`}
+                className={`tabular text-xs font-semibold ${getSeverityTextClass(numericSeverity)}`}
               >
-                {numericSeverity}/10 · {getSeverityLabel(numericSeverity)}
+                {numericSeverity} · {getSeverityLabel(numericSeverity)}
               </span>
             )}
           </div>
-          <div className="flex items-center gap-3">
-            <input
-              type="range"
-              min={1}
-              max={10}
-              step={1}
-              value={showBadge ? numericSeverity : 5}
-              onChange={(e) => {
-                setSeverity(e.target.value);
-                if (errors.severity) setErrors((prev) => ({ ...prev, severity: undefined }));
-              }}
-              aria-label="Severity slider"
-              className="h-2 flex-1 cursor-pointer appearance-none rounded-lg bg-slate-200 accent-brand-600"
-            />
-            <input
-              id="form-severity"
-              type="number"
-              min={1}
-              max={10}
-              step={1}
-              value={severity}
-              onChange={(e) => {
-                setSeverity(e.target.value);
-                if (errors.severity) setErrors((prev) => ({ ...prev, severity: undefined }));
-              }}
-              aria-invalid={Boolean(errors.severity)}
-              className="w-16 rounded-lg border border-slate-300 px-2.5 py-1.5 text-center text-sm font-medium focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
-            />
+
+          <div
+            role="group"
+            aria-label="Select severity from 1 to 10"
+            className="grid grid-cols-10 gap-1"
+          >
+            {SEVERITY_LEVELS.map((level) => {
+              const selected = isValidSeverity && numericSeverity === level;
+              return (
+                <button
+                  key={level}
+                  type="button"
+                  onClick={() => {
+                    setSeverity(String(level));
+                    if (errors.severity) setErrors((prev) => ({ ...prev, severity: undefined }));
+                  }}
+                  aria-pressed={selected}
+                  className={`tabular h-8 rounded-lg text-xs font-medium transition ${
+                    selected
+                      ? "bg-slate-900 text-white shadow-sm"
+                      : "bg-slate-900/[0.04] text-slate-600 hover:bg-slate-900/[0.09] hover:text-slate-900"
+                  }`}
+                >
+                  {level}
+                </button>
+              );
+            })}
           </div>
+          <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-400">
+            <span>Mild</span>
+            <span>Moderate</span>
+            <span>Severe</span>
+          </div>
+
+          <input
+            id="form-severity"
+            type="number"
+            min={1}
+            max={10}
+            step={1}
+            value={severity}
+            onChange={(e) => {
+              setSeverity(e.target.value);
+              if (errors.severity) setErrors((prev) => ({ ...prev, severity: undefined }));
+            }}
+            aria-invalid={Boolean(errors.severity)}
+            className="sr-only"
+          />
           {errors.severity && (
             <p className="mt-1 text-xs font-medium text-rose-600">{errors.severity}</p>
           )}
         </div>
 
         <div>
-          <label htmlFor="form-timestamp" className="mb-1.5 block text-sm font-medium text-slate-700">
-            Timestamp
+          <label
+            htmlFor="form-timestamp"
+            className="mb-1.5 block text-xs font-medium text-slate-600"
+          >
+            Date &amp; time
           </label>
           <input
             id="form-timestamp"
@@ -180,7 +208,7 @@ export function SymptomForm({ activePatientId, submitting, onSubmit }: SymptomFo
               if (errors.timestamp) setErrors((prev) => ({ ...prev, timestamp: undefined }));
             }}
             aria-invalid={Boolean(errors.timestamp)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+            className="glass-input tabular w-full rounded-xl px-3 py-2 text-sm text-slate-900"
           />
           {errors.timestamp && (
             <p className="mt-1 text-xs font-medium text-rose-600">{errors.timestamp}</p>
@@ -190,10 +218,9 @@ export function SymptomForm({ activePatientId, submitting, onSubmit }: SymptomFo
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-500/30 disabled:cursor-not-allowed disabled:opacity-60"
+          className="mt-2 w-full rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-slate-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
         >
-          <PlusCircle className="h-4 w-4" aria-hidden="true" />
-          {submitting ? "Saving..." : "Submit Symptom Log"}
+          {submitting ? "Saving entry…" : "Add symptom entry"}
         </button>
       </form>
     </section>

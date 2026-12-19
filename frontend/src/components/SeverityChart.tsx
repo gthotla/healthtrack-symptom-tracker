@@ -1,13 +1,12 @@
 import {
+  Area,
+  AreaChart,
   CartesianGrid,
-  Line,
-  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
-import { LineChart as LineChartIcon } from "lucide-react";
 
 import type { DailyTrendPointDTO } from "../types/symptom";
 import { formatShortDate } from "../utils/format";
@@ -26,72 +25,96 @@ export function SeverityChart({ points, loading }: SeverityChartProps) {
   return (
     <section
       aria-labelledby="severity-trend-heading"
-      className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+      className="glass-panel rounded-2xl p-5 sm:p-6"
     >
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+      <div className="mb-4 flex items-baseline justify-between gap-2">
         <div>
-          <h2 id="severity-trend-heading" className="text-base font-semibold text-slate-900">
-            30-Day Average Severity Trend
+          <h2
+            id="severity-trend-heading"
+            className="text-sm font-semibold tracking-tight text-slate-900"
+          >
+            Severity trend
           </h2>
           <p className="mt-0.5 text-xs text-slate-500">
-            Daily mean severity score across the last 30 days (1 = mild, 10 = severe).
+            Daily average over the last 30 days
           </p>
         </div>
+        <span className="text-[11px] font-medium text-slate-400">Scale 1–10</span>
       </div>
 
       {loading ? (
-        <div className="flex h-64 items-center justify-center text-sm text-slate-500">
-          Loading trend chart...
+        <div className="flex h-56 items-center justify-center text-xs text-slate-400">
+          Loading trend…
         </div>
       ) : chartData.length === 0 ? (
-        <div className="flex h-64 flex-col items-center justify-center text-center">
-          <LineChartIcon className="mb-2 h-8 w-8 text-slate-300" aria-hidden="true" />
-          <p className="text-sm font-medium text-slate-700">No trend data for the last 30 days.</p>
-          <p className="mt-1 text-xs text-slate-500">
-            Log symptoms within the last 30 days to visualize severity progression.
+        <div className="flex h-56 flex-col items-center justify-center text-center">
+          <p className="text-sm font-medium text-slate-600">No entries in the last 30 days</p>
+          <p className="mt-1 text-xs text-slate-400">
+            Add a symptom log to plot the daily average curve.
           </p>
         </div>
       ) : (
-        <div className="h-64 w-full">
+        <div className="h-56 w-full">
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={chartData} margin={{ top: 8, right: 16, left: -12, bottom: 4 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+            <AreaChart data={chartData} margin={{ top: 6, right: 10, left: -24, bottom: 0 }}>
+              <defs>
+                <linearGradient id="severityFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#0f172a" stopOpacity={0.14} />
+                  <stop offset="100%" stopColor="#0f172a" stopOpacity={0.01} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid
+                strokeDasharray="2 4"
+                vertical={false}
+                stroke="rgba(15, 23, 42, 0.08)"
+              />
               <XAxis
                 dataKey="label"
-                tick={{ fontSize: 12, fill: "#64748b" }}
-                axisLine={{ stroke: "#cbd5e1" }}
+                tick={{ fontSize: 11, fill: "#64748b" }}
+                axisLine={false}
                 tickLine={false}
+                dy={6}
               />
               <YAxis
                 domain={[1, 10]}
-                ticks={[1, 2, 4, 6, 8, 10]}
-                tick={{ fontSize: 12, fill: "#64748b" }}
-                axisLine={{ stroke: "#cbd5e1" }}
+                ticks={[1, 3, 5, 7, 10]}
+                tick={{ fontSize: 11, fill: "#94a3b8" }}
+                axisLine={false}
                 tickLine={false}
               />
               <Tooltip
+                cursor={{ stroke: "rgba(15, 23, 42, 0.16)", strokeWidth: 1 }}
                 contentStyle={{
-                  borderRadius: "0.75rem",
-                  border: "1px solid #e2e8f0",
-                  boxShadow: "0 4px 12px rgba(15, 23, 42, 0.08)",
+                  background: "rgba(255, 255, 255, 0.9)",
+                  backdropFilter: "blur(12px)",
+                  border: "1px solid rgba(15, 23, 42, 0.08)",
+                  borderRadius: "10px",
+                  boxShadow: "0 8px 24px rgba(15, 23, 42, 0.08)",
                   fontSize: "12px",
+                  padding: "8px 12px",
                 }}
-                formatter={(value: number, _name: string, props: { payload?: DailyTrendPointDTO }) => [
-                  `${value}/10 (${props.payload?.entry_count ?? 1} log${
+                formatter={(
+                  value: number,
+                  _name: string,
+                  props: { payload?: DailyTrendPointDTO },
+                ) => [
+                  `${value}/10 · ${props.payload?.entry_count ?? 1} log${
                     (props.payload?.entry_count ?? 1) === 1 ? "" : "s"
-                  })`,
-                  "Avg Severity",
+                  }`,
+                  "Daily avg",
                 ]}
               />
-              <Line
+              <Area
                 type="monotone"
                 dataKey="average_severity"
-                stroke="#0b7f8a"
-                strokeWidth={2.5}
-                dot={{ r: 4, fill: "#0b7f8a", stroke: "#ffffff", strokeWidth: 2 }}
-                activeDot={{ r: 6, fill: "#096670" }}
+                stroke="#0f172a"
+                strokeWidth={2}
+                fill="url(#severityFill)"
+                dot={{ r: 3, fill: "#0f172a", stroke: "#ffffff", strokeWidth: 1.5 }}
+                activeDot={{ r: 5, fill: "#0f172a", stroke: "#ffffff", strokeWidth: 2 }}
+                isAnimationActive={false}
               />
-            </LineChart>
+            </AreaChart>
           </ResponsiveContainer>
         </div>
       )}

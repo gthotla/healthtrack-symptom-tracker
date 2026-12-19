@@ -1,4 +1,4 @@
-/** Formatting helpers for timestamps, severity badges, and trend labels. */
+/** Formatting helpers for timestamps, severity indicators, and trend labels. */
 
 import type { TrendDirection } from "../types/symptom";
 
@@ -15,9 +15,8 @@ export function formatTimestamp(isoString: string): string {
     return isoString;
   }
   return new Intl.DateTimeFormat(undefined, {
-    year: "numeric",
     month: "short",
-    day: "2-digit",
+    day: "numeric",
     hour: "2-digit",
     minute: "2-digit",
   }).format(date);
@@ -31,14 +30,26 @@ export function formatShortDate(dateString: string): string {
   return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(date);
 }
 
+export function getSeverityDotClass(severity: number): string {
+  if (severity <= 3) return "bg-emerald-500";
+  if (severity <= 6) return "bg-amber-500";
+  return "bg-rose-500";
+}
+
+export function getSeverityTextClass(severity: number): string {
+  if (severity <= 3) return "text-emerald-700";
+  if (severity <= 6) return "text-amber-700";
+  return "text-rose-700";
+}
+
 export function getSeverityBadgeClass(severity: number): string {
   if (severity <= 3) {
-    return "bg-emerald-50 text-emerald-700 ring-emerald-600/20";
+    return "bg-emerald-500/10 text-emerald-800 border-emerald-500/20";
   }
   if (severity <= 6) {
-    return "bg-amber-50 text-amber-700 ring-amber-600/20";
+    return "bg-amber-500/10 text-amber-800 border-amber-500/20";
   }
-  return "bg-rose-50 text-rose-700 ring-rose-600/20";
+  return "bg-rose-500/10 text-rose-800 border-rose-500/20";
 }
 
 export function getSeverityLabel(severity: number): string {
@@ -47,15 +58,19 @@ export function getSeverityLabel(severity: number): string {
   return "Severe";
 }
 
-export function getTrendMeta(direction: TrendDirection): { label: string; className: string } {
+export function getTrendMeta(direction: TrendDirection): {
+  label: string;
+  className: string;
+  dotClass: string;
+} {
   switch (direction) {
     case "improving":
-      return { label: "Improving", className: "text-emerald-700" };
+      return { label: "Improving", className: "text-emerald-700", dotClass: "bg-emerald-500" };
     case "worsening":
-      return { label: "Worsening", className: "text-rose-700" };
+      return { label: "Worsening", className: "text-rose-700", dotClass: "bg-rose-500" };
     case "stable":
-      return { label: "Stable", className: "text-amber-700" };
+      return { label: "Stable", className: "text-amber-700", dotClass: "bg-amber-500" };
     case "insufficient_data":
-      return { label: "Needs more data", className: "text-slate-500" };
+      return { label: "Gathering data", className: "text-slate-500", dotClass: "bg-slate-400" };
   }
 }

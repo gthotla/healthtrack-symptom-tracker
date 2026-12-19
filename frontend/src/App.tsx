@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { HeartPulse } from "lucide-react";
 
 import { FeedbackBanner } from "./components/FeedbackBanner";
 import { InsightCards } from "./components/InsightCards";
@@ -24,37 +23,36 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
+    <div className="min-h-screen px-4 py-6 sm:px-6 sm:py-8">
+      <div className="mx-auto max-w-6xl space-y-5">
+        <header className="glass-panel flex flex-col gap-3 rounded-2xl px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm">
-              <HeartPulse className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <div>
-              <h1 className="text-lg font-bold leading-tight text-slate-900">HealthTrack</h1>
-              <p className="text-xs text-slate-500">Patient Symptom Tracker</p>
-            </div>
+            <span
+              className="h-2.5 w-2.5 rounded-full bg-slate-900 ring-4 ring-slate-900/10"
+              aria-hidden="true"
+            />
+            <h1 className="text-[15px] font-semibold tracking-tight text-slate-900">
+              HealthTrack
+            </h1>
+            <span className="hidden text-xs text-slate-400 sm:inline">/</span>
+            <span className="tabular hidden text-xs font-medium text-slate-500 sm:inline">
+              {activePatientId}
+            </span>
           </div>
-          <span className="hidden rounded-full border border-brand-100 bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700 sm:inline-flex">
-            Active: {activePatientId}
-          </span>
-        </div>
-      </header>
 
-      <main className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-6">
+          <PatientSelector
+            activePatientId={activePatientId}
+            loading={loading}
+            onSelectPatient={setActivePatientId}
+            onRefresh={() => void refresh()}
+          />
+        </header>
+
         <FeedbackBanner feedback={feedback} onDismiss={clearFeedback} />
-
-        <PatientSelector
-          activePatientId={activePatientId}
-          loading={loading}
-          onSelectPatient={setActivePatientId}
-          onRefresh={() => void refresh()}
-        />
 
         <InsightCards summary={trends?.summary ?? null} />
 
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <main className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <SymptomForm
               activePatientId={activePatientId}
@@ -66,8 +64,8 @@ export default function App() {
             <SeverityChart points={trends?.points ?? []} loading={loading} />
             <SymptomTable patientId={activePatientId} items={symptoms} loading={loading} />
           </div>
-        </div>
-      </main>
+        </main>
+      </div>
     </div>
   );
 }

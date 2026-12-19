@@ -27,3 +27,6 @@ build/
 Thumbs.db
 .vscode/
 .idea/
+
+# Local Agent Work Logs
+agent-logs/

@@ -135,7 +135,7 @@ To run `pytest` against a dedicated PostgreSQL test database instead, set `TEST_
 
 ## Key Design Decisions & Trade-offs
 
-1. **Single `symptom_logs` table (Option A) — BCNF normalized:**
+1. **Single `symptom_logs` table — BCNF normalized:**
    Because user authentication and patient profile attributes (`name`, `dob`, `email`) are out of scope, all non-key columns depend solely on `id`. Adding a `patients` table whose only column is an auto-inserted user-entered ID would add complexity without real FK typo protection. Splitting out `patients` is the right evolution once patient registration/profiles are introduced.
 2. **Separate internal PK (`UUID`) from user-enterable `patient_id` (`VARCHAR(64)`):**
    With no login session, callers must be able to enter human-readable IDs like `PAT-001`. Using `UUID` for the internal log row `id` and `VARCHAR(64)` for `patient_id` keeps URLs readable while avoiding sequential ID enumeration.
@@ -151,9 +151,9 @@ To run `pytest` against a dedicated PostgreSQL test database instead, set `TEST_
 ## AI Usage
 
 - **Tools used:** Antigravity (Gemini)
-- **Parts touched:** Requirements analysis, schema discussion/normalization review, initial Git repo scaffold, backend layered FastAPI implementation (`core`, `models`, `schemas`, `repositories`, `services`, `api`, Alembic migration, seed script), `pytest` test suite, React + TypeScript + Tailwind + Recharts frontend, and documentation drafts (`README.md`, `AGENTS.md`, `agent-logs/`).
+- **Parts touched:** Requirements analysis, schema discussion/normalization review, initial Git repo scaffold, backend layered FastAPI implementation (`core`, `models`, `schemas`, `repositories`, `services`, `api`, Alembic migration, seed script), `pytest` test suite, React + TypeScript + Tailwind + Recharts frontend (including theme toggle and layout revisions), and documentation drafts (`README.md`, `AGENTS.md`).
 - **Verified / reviewed afterwards:**
   - Verified all 16 backend unit and integration tests pass via `pytest -v`.
   - Verified strict TypeScript type-checking and Vite production build pass via `npm run build` (`tsc --noEmit && vite build`).
-  - Reviewed schema design to ensure `patient_id` is a user-enterable `VARCHAR(64)` (not a UUID) and that the repo uses clean phase-by-phase Conventional Commits with no committed secrets or build artifacts.
-  - *Before final submission: run `alembic upgrade head`, `python scripts/seed.py`, and smoke-test the live UI against your local PostgreSQL instance during your demo walkthrough.*
+  - Reviewed schema design to ensure `patient_id` is a user-enterable `VARCHAR(64)` (not a UUID) and that the repo uses clean phase-by-phase Conventional Commits with no committed secrets, build artifacts, or local agent logs.
+  - Migrated local PostgreSQL 17 (`alembic upgrade head`), seeded 15 sample logs (`python scripts/seed.py`), and smoke-tested the live UI in the browser (patient switching, ascending table order, 30-day trend chart, validation errors, form submission, and `PatientSelector` input sync fix).

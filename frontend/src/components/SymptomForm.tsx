@@ -63,17 +63,15 @@ export function SymptomForm({ activePatientId, submitting, onSubmit }: SymptomFo
   }
 
   return (
-    <section
-      aria-labelledby="log-symptom-heading"
-      className="glass-panel rounded-2xl p-5 sm:p-6"
-    >
+    <section aria-labelledby="log-symptom-heading" className="glass-panel rounded-2xl p-5 sm:p-6">
       <h2
         id="log-symptom-heading"
-        className="text-sm font-semibold tracking-tight text-slate-900"
+        className="text-sm font-semibold tracking-tight"
+        style={{ color: "var(--text-primary)" }}
       >
         Log a symptom
       </h2>
-      <p className="mt-0.5 text-xs text-slate-500">
+      <p className="mt-0.5 text-xs" style={{ color: "var(--text-muted)" }}>
         Added immediately to the patient’s timeline.
       </p>
 
@@ -81,7 +79,8 @@ export function SymptomForm({ activePatientId, submitting, onSubmit }: SymptomFo
         <div>
           <label
             htmlFor="form-patient-id"
-            className="mb-1.5 block text-xs font-medium text-slate-600"
+            className="mb-1.5 block text-xs font-medium"
+            style={{ color: "var(--text-secondary)" }}
           >
             Patient ID
           </label>
@@ -95,17 +94,18 @@ export function SymptomForm({ activePatientId, submitting, onSubmit }: SymptomFo
             }}
             placeholder="PAT-001"
             aria-invalid={Boolean(errors.patientId)}
-            className="glass-input w-full rounded-xl px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400"
+            className="glass-input w-full rounded-xl px-3 py-2 text-sm"
           />
           {errors.patientId && (
-            <p className="mt-1 text-xs font-medium text-rose-600">{errors.patientId}</p>
+            <p className="mt-1 text-xs font-medium text-rose-500">{errors.patientId}</p>
           )}
         </div>
 
         <div>
           <label
             htmlFor="form-description"
-            className="mb-1.5 block text-xs font-medium text-slate-600"
+            className="mb-1.5 block text-xs font-medium"
+            style={{ color: "var(--text-secondary)" }}
           >
             Description
           </label>
@@ -117,18 +117,22 @@ export function SymptomForm({ activePatientId, submitting, onSubmit }: SymptomFo
               setDescription(e.target.value);
               if (errors.description) setErrors((prev) => ({ ...prev, description: undefined }));
             }}
-            placeholder="Mild headache after lunch, resolved with water..."
+            placeholder="Mild headache after lunch, resolved with water…"
             aria-invalid={Boolean(errors.description)}
-            className="glass-input w-full resize-none rounded-xl px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400"
+            className="glass-input w-full resize-none rounded-xl px-3 py-2 text-sm"
           />
           {errors.description && (
-            <p className="mt-1 text-xs font-medium text-rose-600">{errors.description}</p>
+            <p className="mt-1 text-xs font-medium text-rose-500">{errors.description}</p>
           )}
         </div>
 
         <div>
           <div className="mb-2 flex items-center justify-between">
-            <label htmlFor="form-severity" className="text-xs font-medium text-slate-600">
+            <label
+              htmlFor="form-severity"
+              className="text-xs font-medium"
+              style={{ color: "var(--text-secondary)" }}
+            >
               Severity
             </label>
             {isValidSeverity && (
@@ -156,18 +160,21 @@ export function SymptomForm({ activePatientId, submitting, onSubmit }: SymptomFo
                     if (errors.severity) setErrors((prev) => ({ ...prev, severity: undefined }));
                   }}
                   aria-pressed={selected}
-                  className={`tabular h-8 rounded-lg text-xs font-medium transition ${
-                    selected
-                      ? "bg-slate-900 text-white shadow-sm"
-                      : "bg-slate-900/[0.04] text-slate-600 hover:bg-slate-900/[0.09] hover:text-slate-900"
-                  }`}
+                  className="tabular h-8 rounded-lg text-xs font-medium transition"
+                  style={{
+                    background: selected ? "var(--accent)" : "var(--surface-subtle)",
+                    color: selected ? "var(--accent-text)" : "var(--text-secondary)",
+                  }}
                 >
                   {level}
                 </button>
               );
             })}
           </div>
-          <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-400">
+          <div
+            className="mt-1.5 flex items-center justify-between text-[11px]"
+            style={{ color: "var(--text-muted)" }}
+          >
             <span>Mild</span>
             <span>Moderate</span>
             <span>Severe</span>
@@ -188,14 +195,15 @@ export function SymptomForm({ activePatientId, submitting, onSubmit }: SymptomFo
             className="sr-only"
           />
           {errors.severity && (
-            <p className="mt-1 text-xs font-medium text-rose-600">{errors.severity}</p>
+            <p className="mt-1 text-xs font-medium text-rose-500">{errors.severity}</p>
           )}
         </div>
 
         <div>
           <label
             htmlFor="form-timestamp"
-            className="mb-1.5 block text-xs font-medium text-slate-600"
+            className="mb-1.5 block text-xs font-medium"
+            style={{ color: "var(--text-secondary)" }}
           >
             Date &amp; time
           </label>
@@ -208,17 +216,17 @@ export function SymptomForm({ activePatientId, submitting, onSubmit }: SymptomFo
               if (errors.timestamp) setErrors((prev) => ({ ...prev, timestamp: undefined }));
             }}
             aria-invalid={Boolean(errors.timestamp)}
-            className="glass-input tabular w-full rounded-xl px-3 py-2 text-sm text-slate-900"
+            className="glass-input tabular w-full rounded-xl px-3 py-2 text-sm"
           />
           {errors.timestamp && (
-            <p className="mt-1 text-xs font-medium text-rose-600">{errors.timestamp}</p>
+            <p className="mt-1 text-xs font-medium text-rose-500">{errors.timestamp}</p>
           )}
         </div>
 
         <button
           type="submit"
           disabled={submitting}
-          className="mt-2 w-full rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-slate-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
+          className="btn-accent mt-2 w-full rounded-xl px-4 py-2.5 text-sm font-medium shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
         >
           {submitting ? "Saving entry…" : "Add symptom entry"}
         </button>

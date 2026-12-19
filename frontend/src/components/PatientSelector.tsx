@@ -10,8 +10,6 @@ interface PatientSelectorProps {
   onRefresh: () => void;
 }
 
-const SAMPLE_IDS = ["PAT-001", "PAT-002"] as const;
-
 export function PatientSelector({
   activePatientId,
   loading,
@@ -39,34 +37,11 @@ export function PatientSelector({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <div className="hidden items-center rounded-lg bg-slate-900/[0.04] p-0.5 sm:flex">
-        {SAMPLE_IDS.map((sampleId) => {
-          const isActive = activePatientId === sampleId;
-          return (
-            <button
-              key={sampleId}
-              type="button"
-              onClick={() => {
-                setDraft(sampleId);
-                setError(undefined);
-                onSelectPatient(sampleId);
-              }}
-              className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${
-                isActive
-                  ? "bg-white text-slate-900 shadow-sm"
-                  : "text-slate-500 hover:text-slate-800"
-              }`}
-            >
-              {sampleId}
-            </button>
-          );
-        })}
-      </div>
-
       <form onSubmit={handleSubmit} className="flex items-center gap-1.5">
         <div className="relative">
           <Search
-            className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"
+            className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2"
+            style={{ color: "var(--text-muted)" }}
             aria-hidden="true"
           />
           <input
@@ -78,14 +53,11 @@ export function PatientSelector({
               setDraft(e.target.value);
               if (error) setError(undefined);
             }}
-            placeholder="Patient ID"
-            className="glass-input w-36 rounded-lg py-1.5 pl-8 pr-2.5 text-xs font-medium text-slate-900 placeholder:text-slate-400 sm:w-40"
+            placeholder="Enter Patient ID"
+            className="glass-input w-40 rounded-lg py-1.5 pl-8 pr-2.5 text-xs font-medium sm:w-44"
           />
         </div>
-        <button
-          type="submit"
-          className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-slate-800"
-        >
+        <button type="submit" className="btn-accent rounded-lg px-3 py-1.5 text-xs font-medium">
           Load
         </button>
       </form>
@@ -95,12 +67,13 @@ export function PatientSelector({
         onClick={onRefresh}
         disabled={loading}
         aria-label="Refresh symptom logs"
-        className="glass-input inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-600 transition hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-50"
+        className="glass-input inline-flex h-7 w-7 items-center justify-center rounded-lg disabled:cursor-not-allowed disabled:opacity-50"
+        style={{ color: "var(--text-secondary)" }}
       >
         <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} aria-hidden="true" />
       </button>
 
-      {error && <p className="w-full text-right text-xs font-medium text-rose-600">{error}</p>}
+      {error && <p className="w-full text-right text-xs font-medium text-rose-500">{error}</p>}
     </div>
   );
 }

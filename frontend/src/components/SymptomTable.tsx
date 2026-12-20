@@ -1,3 +1,6 @@
+import { useMemo, useState } from "react";
+import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+
 import type { SymptomResponseDTO } from "../types/symptom";
 import { getSeverityDotClass, getSeverityLabel } from "../utils/format";
 
@@ -6,6 +9,9 @@ interface SymptomTableProps {
   items: SymptomResponseDTO[];
   loading: boolean;
 }
+
+type SortKey = "timestamp" | "severity";
+type SortDirection = "asc" | "desc";
 
 function splitTimestamp(isoString: string): { date: string; time: string } {
   const parsed = new Date(isoString);
@@ -25,7 +31,62 @@ function splitTimestamp(isoString: string): { date: string; time: string } {
   };
 }
 
+function getSubtitle(sortKey: SortKey, sortDir: SortDirection): string {
+  if (sortKey === "timestamp") {
+    return sortDir === "asc"
+      ? "Chronological order · latest entry at the bottom"
+      : "Reverse chronological · latest entry at the top";
+  }
+  return sortDir === "asc" ? "Sorted by severity · mildest first" : "Sorted by severity · highest first";
+}
+
 export function SymptomTable({ patientId, items, loading }: SymptomTableProps) {
+  const [sortKey, setSortKey] = useState<SortKey>("timestamp");
+  const [sortDir, setSortDir] = useState<SortDirection>("asc");
+
+  function handleSort(key: SortKey) {
+    if (sortKey === key) {
+      setSortDir((prev) => (prev === "asc" ? "desc" : "asc"));
+    } else {
+      setSortKey(key);
+      setSortDir(key === "severity" ? "desc" : "asc");
+    }
+  }
+
+  const latestId = useMemo(() => {
+    if (items.length === 0) return null;
+    let latest = items[0]!;
+    for (const item of items) {
+      if (new Date(item.timestamp).getTime() >= new Date(latest.timestamp).getTime()) {
+        latest = item;
+      }
+    }
+    return latest.id;
+  }, [items]);
+
+  const sortedItems = useMemo(() => {
+    const copy = [...items];
+    copy.sort((a, b) => {
+      const diff =
+        sortKey === "timestamp"
+          ? new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
+          : a.severity - b.severity;
+      return sortDir === "asc" ? diff : -diff;
+    });
+    return copy;
+  }, [items, sortKey, sortDir]);
+
+  function renderSortIcon(key: SortKey) {
+    if (sortKey !== key) {
+      return <ArrowUpDown className="h-3 w-3 opacity-50" aria-hidden="true" />;
+    }
+    return sortDir === "asc" ? (
+      <ArrowUp className="h-3 w-3" style={{ color: "var(--text-primary)" }} aria-hidden="true" />
+    ) : (
+      <ArrowDown className="h-3 w-3" style={{ color: "var(--text-primary)" }} aria-hidden="true" />
+    );
+  }
+
   return (
     <section
       aria-labelledby="symptom-history-heading"
@@ -44,7 +105,7 @@ export function SymptomTable({ patientId, items, loading }: SymptomTableProps) {
             History
           </h2>
           <p className="mt-0.5 text-xs" style={{ color: "var(--text-muted)" }}>
-            Chronological order · latest entry at the bottom
+            {getSubtitle(sortKey, sortDir)}
           </p>
         </div>
         <span
@@ -56,10 +117,7 @@ export function SymptomTable({ patientId, items, loading }: SymptomTableProps) {
       </div>
 
       {loading ? (
-        <div
-          className="px-6 py-10 text-center text-xs"
-          style={{ color: "var(--text-muted)" }}
-        >
+        <div className="px-6 py-10 text-center text-xs" style={{ color: "var(--text-muted)" }}>
           Loading logs for {patientId}…
         </div>
       ) : items.length === 0 ? (
@@ -84,15 +142,57 @@ export function SymptomTable({ patientId, items, loading }: SymptomTableProps) {
                 }}
               >
                 <th className="w-12 py-2.5 pl-5 pr-2 text-center sm:pl-6">#</th>
-                <th className="w-36 px-3 py-2.5">Date &amp; Time</th>
+                <th
+                  className="w-40 px-3 py-2.5"
+                  aria-sort={
+                    sortKey === "timestamp"
+                      ? sortDir === "asc"
+                        ? "ascending"
+                        : "descending"
+                      : "none"
+                  }
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleSort("timestamp")}
+                    className="inline-flex items-center gap-1 uppercase tracking-wider transition hover:opacity-80"
+                    style={{
+                      color: sortKey === "timestamp" ? "var(--text-primary)" : "var(--text-muted)",
+                    }}
+                  >
+                    <span>Date &amp; Time</span>
+                    {renderSortIcon("timestamp")}
+                  </button>
+                </th>
                 <th className="px-4 py-2.5">Symptom</th>
-                <th className="w-44 py-2.5 pl-3 pr-5 text-right sm:pr-6">Severity</th>
+                <th
+                  className="w-44 py-2.5 pl-3 pr-5 text-right sm:pr-6"
+                  aria-sort={
+                    sortKey === "severity"
+                      ? sortDir === "asc"
+                        ? "ascending"
+                        : "descending"
+                      : "none"
+                  }
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleSort("severity")}
+                    className="inline-flex items-center justify-end gap-1 uppercase tracking-wider transition hover:opacity-80"
+                    style={{
+                      color: sortKey === "severity" ? "var(--text-primary)" : "var(--text-muted)",
+                    }}
+                  >
+                    <span>Severity</span>
+                    {renderSortIcon("severity")}
+                  </button>
+                </th>
               </tr>
             </thead>
             <tbody>
-              {items.map((item, idx) => {
+              {sortedItems.map((item, idx) => {
                 const { date, time } = splitTimestamp(item.timestamp);
-                const isLatest = idx === items.length - 1;
+                const isLatest = item.id === latestId;
                 const fillClass = getSeverityDotClass(item.severity);
 
                 return (

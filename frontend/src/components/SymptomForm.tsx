@@ -12,11 +12,17 @@ interface SymptomFormProps {
   activePatientId: string;
   submitting: boolean;
   onSubmit: (payload: SymptomCreateDTO) => Promise<boolean>;
+  onValidationError: (message: string) => void;
 }
 
 const SEVERITY_LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
 
-export function SymptomForm({ activePatientId, submitting, onSubmit }: SymptomFormProps) {
+export function SymptomForm({
+  activePatientId,
+  submitting,
+  onSubmit,
+  onValidationError,
+}: SymptomFormProps) {
   const [patientId, setPatientId] = useState(activePatientId);
   const [description, setDescription] = useState("");
   const [severity, setSeverity] = useState("5");
@@ -44,6 +50,13 @@ export function SymptomForm({ activePatientId, submitting, onSubmit }: SymptomFo
     });
     setErrors(validationErrors);
     if (hasErrors(validationErrors)) {
+      const firstMessage =
+        validationErrors.patientId ??
+        validationErrors.description ??
+        validationErrors.severity ??
+        validationErrors.timestamp ??
+        "Please fix the highlighted fields.";
+      onValidationError(firstMessage);
       return;
     }
 

@@ -14,8 +14,17 @@ import type { SymptomCreateDTO } from "./types/symptom";
 export default function App() {
   const [activePatientId, setActivePatientId] = useState("PAT-001");
   const { preference, resolvedTheme, setPreference } = useTheme();
-  const { symptoms, trends, loading, submitting, feedback, clearFeedback, refresh, addSymptom } =
-    useSymptoms(activePatientId);
+  const {
+    symptoms,
+    trends,
+    loading,
+    submitting,
+    feedback,
+    notifyError,
+    clearFeedback,
+    refresh,
+    addSymptom,
+  } = useSymptoms(activePatientId);
 
   async function handleAddSymptom(payload: SymptomCreateDTO): Promise<boolean> {
     const ok = await addSymptom(payload);
@@ -81,6 +90,7 @@ export default function App() {
               activePatientId={activePatientId}
               submitting={submitting}
               onSubmit={handleAddSymptom}
+              onValidationError={notifyError}
             />
           </div>
           <div className="space-y-5 lg:col-span-8">

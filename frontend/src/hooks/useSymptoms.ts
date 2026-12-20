@@ -25,6 +25,7 @@ export interface UseSymptomsResult {
   loading: boolean;
   submitting: boolean;
   feedback: FeedbackState | null;
+  notifyError: (message: string) => void;
   clearFeedback: () => void;
   refresh: (targetPatientId?: string) => Promise<void>;
   addSymptom: (payload: SymptomCreateDTO) => Promise<boolean>;
@@ -48,6 +49,10 @@ export function useSymptoms(activePatientId: string): UseSymptomsResult {
   const [feedback, setFeedback] = useState<FeedbackState | null>(null);
 
   const clearFeedback = useCallback(() => setFeedback(null), []);
+  const notifyError = useCallback(
+    (message: string) => setFeedback({ type: "error", message }),
+    [],
+  );
 
   const refresh = useCallback(
     async (targetPatientId?: string) => {
@@ -104,6 +109,7 @@ export function useSymptoms(activePatientId: string): UseSymptomsResult {
     loading,
     submitting,
     feedback,
+    notifyError,
     clearFeedback,
     refresh,
     addSymptom,
